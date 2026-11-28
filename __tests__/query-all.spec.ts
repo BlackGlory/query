@@ -1,6 +1,6 @@
 import { describe, it, test, expect, vi } from 'vitest'
 import { queryAll } from '@src/query-all.js'
-import { createDOMParser } from 'extra-dom'
+import { JSDOM } from 'jsdom'
 
 describe('queryAll<T extends Node>(...selectors: ISelector[]): T[]', () => {
   describe('selector returns undefined', () => {
@@ -100,8 +100,8 @@ describe('queryAll<T extends Node>(...selectors: ISelector[]): T[]', () => {
   })
 
   test('custom context', () => {
-    const parser = createDOMParser()
-    const doc = parser.parseFromString('', 'text/html')
+    const dom = new JSDOM()
+    const doc = new dom.window.DOMParser().parseFromString('', 'text/html')
     // 若使用`vi.fn()`会报错`SecurityError: localStorage is not available for opaque origins`.
     let selectorCalls = 0
     let selectorThis: unknown
