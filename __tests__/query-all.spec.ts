@@ -101,23 +101,26 @@ describe('queryAll<T extends Node>(...selectors: ISelector[]): T[]', () => {
 
   test('custom context', () => {
     const dom = new JSDOM()
-    const doc = new dom.window.DOMParser().parseFromString('', 'text/html')
-    // 若使用`vi.fn()`会报错`SecurityError: localStorage is not available for opaque origins`.
-    let selectorCalls = 0
-    let selectorThis: unknown
-    let selectorArgs: unknown[] = []
+    try {
+      const doc = dom.window.document
+      let selectorCalls = 0
+      let selectorThis: unknown
+      let selectorArgs: unknown[] = []
 
-    queryAll.bind(doc)(
-      function (this: unknown, ...args: unknown[]): undefined {
-        selectorCalls++
-        selectorThis = this
-        selectorArgs = args
-      }
-    )
+      queryAll.bind(doc)(
+        function (this: unknown, ...args: unknown[]): undefined {
+          selectorCalls++
+          selectorThis = this
+          selectorArgs = args
+        }
+      )
 
-    expect(selectorCalls).toBe(1)
-    expect(selectorThis).toBe(doc)
-    expect(selectorArgs).toStrictEqual([doc])
+      expect(selectorCalls).toBe(1)
+      expect(selectorThis).toBe(doc)
+      expect(selectorArgs).toStrictEqual([doc])
+    } finally {
+      dom.window.close()
+    }
   })
 })
 
